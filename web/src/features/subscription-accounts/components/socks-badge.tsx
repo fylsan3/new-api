@@ -53,13 +53,6 @@ const STATE_CLASS: Record<SocksState, { badge: string; dot: string }> = {
   },
 }
 
-/** No proxy_url at all: a direct account (design draft 2026-11-11, B). */
-const DIRECT_CLASS = {
-  badge:
-    'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-200',
-  dot: 'bg-amber-500',
-}
-
 /**
  * SOCKS status from the last check through CPA. No hover popup (the masked
  * address is already in the card's hover details); clicking fetches the full
@@ -74,16 +67,12 @@ export function SocksBadge(props: {
   const [pinned, setPinned] = useState(false)
   const state = socksStateOf(props.account)
   const blocked = isProxyBlocked(props.account)
-  // Badge look: a direct account shows amber "Direct"; an invalid proxy_url
-  // is a fault and shows red, like a failed check.
+  // An absent address is not evidence of a direct upstream connection.
+  // Keep container ownership and actual proxy failures visible.
   const container = props.account.credential?.source === 'container'
-  const direct = !container && state === 'missing' && !blocked
-  let look = STATE_CLASS[state]
-  if (direct) look = DIRECT_CLASS
-  else if (blocked) look = STATE_CLASS.failed
-  let badgeText = 'SOCKS'
-  if (container) badgeText = t('Container')
-  else if (direct) badgeText = t('Direct')
+  const hidden = !container && state === 'missing' && !blocked
+  const look = blocked ? STATE_CLASS.failed : STATE_CLASS[state]
+  const badgeText = container ? t('Container') : 'SOCKS'
   const masked = props.account.proxy_url || t('Not configured')
 
   const revealMutation = useMutation({
@@ -103,6 +92,8 @@ export function SocksBadge(props: {
               'No socks5 proxy configured, quota checks and chats go out directly'
             ),
       }[state]
+
+  if (hidden) return null
 
   return (
     <Popover

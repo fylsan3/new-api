@@ -20,18 +20,17 @@ import { Copy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
-import { copyToClipboard } from '@/lib/copy-to-clipboard'
-import dayjs from '@/lib/dayjs'
-import { cn } from '@/lib/utils'
-
 import { toIntlLocale } from '@/i18n/languages'
+import { copyToClipboard } from '@/lib/copy-to-clipboard'
 import { formatCurrencyFromUSD } from '@/lib/currency'
+import dayjs from '@/lib/dayjs'
 import {
   formatCompactNumber,
   formatNumber,
   formatTimestampRelative,
   formatTimestampToDate,
 } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import {
   FAIL_CATEGORIES,
@@ -71,7 +70,9 @@ const QUOTA_STALE_SECONDS = 3600
 /** Dates in the popover drop the year when it is the current year. */
 function formatShort(ms: number) {
   const d = dayjs(ms)
-  return d.format(d.year() === dayjs().year() ? 'MM-DD HH:mm:ss' : 'YYYY-MM-DD HH:mm:ss')
+  return d.format(
+    d.year() === dayjs().year() ? 'MM-DD HH:mm:ss' : 'YYYY-MM-DD HH:mm:ss'
+  )
 }
 
 function formatIso(value: string | null | undefined) {
@@ -84,7 +85,9 @@ function formatIso(value: string | null | undefined) {
 /** Time only when it is today, otherwise short date. */
 function formatClock(seconds: number) {
   const d = dayjs(seconds * 1000)
-  return d.isSame(dayjs(), 'day') ? d.format('HH:mm:ss') : formatShort(seconds * 1000)
+  return d.isSame(dayjs(), 'day')
+    ? d.format('HH:mm:ss')
+    : formatShort(seconds * 1000)
 }
 
 function formatMoney(value: number | null, currency = 'USD') {
@@ -194,7 +197,9 @@ export function AccountDetails(props: AccountDetailsProps) {
               type='button'
               className='hover:text-foreground inline-flex cursor-pointer items-center gap-1 text-[11px]'
               onClick={async () => {
-                if (await copyToClipboard(account.name)) toast.success(t('Copied'))
+                if (await copyToClipboard(account.name)) {
+                  toast.success(t('Copied'))
+                }
               }}
             >
               <Copy className='size-3' />
@@ -212,8 +217,18 @@ export function AccountDetails(props: AccountDetailsProps) {
         ) : (
           <Row
             label={t('Proxy')}
-            value={t('Not configured')}
-            valueClassName='text-amber-700 dark:text-amber-300'
+            value={
+              cred.source === 'container'
+                ? t(
+                    'Proxy managed by the account container; address fetched through CPA'
+                  )
+                : t('Not configured')
+            }
+            valueClassName={
+              cred.source === 'container'
+                ? undefined
+                : 'text-amber-700 dark:text-amber-300'
+            }
           />
         )}
         <Row
@@ -242,7 +257,9 @@ export function AccountDetails(props: AccountDetailsProps) {
           </span>
           <span className='text-right'>
             {formatNumber(success)} /{' '}
-            <span className={cn(failed > 0 && 'text-red-600 dark:text-red-400')}>
+            <span
+              className={cn(failed > 0 && 'text-red-600 dark:text-red-400')}
+            >
               {formatNumber(failed)}
             </span>
           </span>

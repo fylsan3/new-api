@@ -43,8 +43,9 @@ const WINDOW_KEYS = [
 export const PLAN_LABEL_KEYS: Record<string, string> = {
   plan_ultra: 'Ultra',
   plan_team: 'Team',
-  plan_max20: 'Max 20x',
-  plan_max5: 'Max 5x',
+  // Keep stored tier identifiers; match the CPA panel's display names.
+  plan_max20: 'Ultra',
+  plan_max5: 'Max',
   plan_max: 'Max',
   plan_pro: 'Pro',
   plan_free: 'Free',

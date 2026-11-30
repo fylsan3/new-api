@@ -229,8 +229,8 @@ export function AccountCard(props: AccountCardProps) {
   // a SOCKS notice no longer hides the reset-grant one.
   const showSocksNotice =
     !!socksAlert || (disabled && !!account.auto_disabled_at)
-  // Direct accounts need no notice: the amber "Direct" badge says it
-  // (design draft 2026-11-11, B). Only an invalid proxy_url is a fault.
+  // Do not infer connection routing from an absent address.
+  // Only an explicitly invalid proxy_url warrants this notice.
   const showMissingNotice =
     !showSocksNotice && socks === 'missing' && blocked && account.is_claude
   const showResetsNotice = hasResets
