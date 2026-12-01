@@ -140,7 +140,7 @@ export function CycleSection() {
       icon={<CalendarRange />}
       title={t('Cycle comparison')}
       description={t(
-        'Estimated full quota = tokens in the period ÷ used percent at its end. A clear drop against the previous period may mean the official quota was quietly reduced.'
+        'Estimated capacity = collected tokens in the period ÷ reported used percentage. This is a reference, not an official token quota. Low-usage estimates do not enter period comparisons.'
       )}
     >
       <div className='flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2 text-xs sm:px-5'>
@@ -332,11 +332,32 @@ function EstimatedCell(props: {
   if (row.estimated_full !== null) {
     return <span>{`≈ ${formatNumber(row.estimated_full, props.locale)}`}</span>
   }
+  // Keep the server's comparison floor. This display-only estimate never
+  // changes estimated_full/change_percent or the quota-drop filter.
+  const percent = row.used_percent
+  if (
+    percent !== null &&
+    Number.isFinite(percent) &&
+    percent > 0 &&
+    percent < props.minPercent &&
+    Number.isSafeInteger(row.tokens) &&
+    row.tokens > 0
+  ) {
+    const reference = Math.floor((row.tokens * 100) / percent)
+    if (Number.isSafeInteger(reference)) {
+      return (
+        <span className='inline-flex flex-col items-end gap-0.5'>
+          <span>{`≈ ${formatNumber(reference, props.locale)}`}</span>
+          <span className='text-muted-foreground text-xs'>
+            {t('Reference only · used < {{n}}%', { n: props.minPercent })}
+          </span>
+        </span>
+      )
+    }
+  }
   return (
     <span className='text-muted-foreground text-xs'>
-      {row.used_percent !== null && row.used_percent < props.minPercent
-        ? t('Not estimated (used < {{n}}%)', { n: props.minPercent })
-        : '-'}
+      {t('Not enough usage data to estimate')}
     </span>
   )
 }
