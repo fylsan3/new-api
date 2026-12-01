@@ -32,6 +32,11 @@ export type CpaInstance = {
   usage_last_error: string
   /** 0 unknown, 1 CPA usage statistics on, 2 off. */
   usage_remote_state: number
+  credential_sync?: {
+    attempted_at: number
+    succeeded_at: number
+    error?: string
+  }
   created_at: number
   updated_at: number
 }

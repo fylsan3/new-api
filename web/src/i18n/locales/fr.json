@@ -2848,7 +2848,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Projets liés",
     "footer.defaultCopyright": "Tous droits réservés.",
-    "footer.new\u0061pi.projectAttributionSuffix": "Tous droits réservés. Conçu et développé par les contributeurs du projet.",
+    "footer.newapi.projectAttributionSuffix": "Tous droits réservés. Conçu et développé par les contributeurs du projet.",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "Pour les canaux personnalisés avancés, ceci ne s’applique qu’aux routes /v1/responses sans conversion de protocole.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "Pour les canaux ajoutés après le 10 mai 2025, pas besoin de supprimer \".\" des noms de modèles lors du déploiement",
     "For private deployments, format: https://fastgpt.run/api/openapi": "Pour les déploiements privés, format : https://fastgpt.run/api/openapi",
@@ -7799,6 +7799,10 @@
     "{{n}} accounts": "{{n}} comptes",
     "{{n}} accounts match now": "{{n}} comptes concernés actuellement",
     "{{n}} periods": "{{n}} périodes",
-    "Click a column header to sort. Tokens here include cache reads and writes.": "Cliquez sur un en-tête pour trier. Les tokens incluent ici les lectures et écritures de cache."
+    "Click a column header to sort. Tokens here include cache reads and writes.": "Cliquez sur un en-tête pour trier. Les tokens incluent ici les lectures et écritures de cache.",
+    "Access token expires at": "Expiration du jeton d’accès",
+    "Next token refresh retry": "Prochaine tentative de renouvellement",
+    "CPA account sync failed: {{name}}": "Échec de synchronisation CPA : {{name}}",
+    "Showing saved account data; current availability is not confirmed.": "Données enregistrées affichées ; disponibilité actuelle non confirmée."
   }
 }

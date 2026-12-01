@@ -55,7 +55,7 @@ import {
   syncInstances,
 } from './api'
 import { AccountCard } from './components/account-card'
-import { CpaAlertBanner } from './components/alert-banner'
+import { CpaAlertBanner, CpaSyncAlerts } from './components/alert-banner'
 import { InstanceDialog } from './components/instance-dialog'
 import { RefreshControls } from './components/refresh-controls'
 import { RotationBar } from './components/rotation-bar'
@@ -91,6 +91,7 @@ export function SubscriptionAccounts() {
     queryFn: () => getStats(CARD_STATS_DAYS),
     enabled: !!query.data?.instances.length,
     staleTime: 60_000,
+    refetchInterval: 60_000,
   })
   const statsByAccount = new Map<string, CpaAccountStats>(
     (statsQuery.data?.accounts ?? []).map((row) => [
@@ -277,6 +278,8 @@ export function SubscriptionAccounts() {
             />
           ) : null}
 
+          <CpaSyncAlerts instances={data?.instances ?? []} />
+
           {content}
         </div>
 
@@ -330,6 +333,12 @@ function InstancePill(props: {
 }) {
   const { t } = useTranslation()
   const instance = props.instance
+  let statusClass = 'bg-muted-foreground/40 size-2 rounded-full'
+  if (instance.credential_sync?.error) {
+    statusClass = 'size-2 rounded-full bg-red-500'
+  } else if (instance.credential_sync?.succeeded_at) {
+    statusClass = 'size-2 rounded-full bg-emerald-500'
+  }
   const collectBad =
     instance.usage_collect_enabled &&
     (!!instance.usage_last_error || instance.usage_remote_state === 2)
@@ -345,13 +354,7 @@ function InstancePill(props: {
           />
         }
       >
-        <span
-          className={
-            instance.last_test_ok
-              ? 'size-2 rounded-full bg-emerald-500'
-              : 'bg-muted-foreground/40 size-2 rounded-full'
-          }
-        />
+        <span className={statusClass} />
         <span className='font-medium'>{instance.name}</span>
         {collectBad && <span className='size-1.5 rounded-full bg-red-500' />}
       </HoverCardTrigger>

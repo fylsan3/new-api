@@ -39,7 +39,71 @@ func setupCpaCredentialSyncDB(t *testing.T, baseURL string) *model.CpaInstance {
 	require.NoError(t, err)
 	instance := &model.CpaInstance{Name: "t", BaseURL: baseURL, SecretEnc: enc}
 	require.NoError(t, model.CreateCpaInstance(instance))
+	cpaCredentialSyncHealth.Delete(instance.ID)
+	t.Cleanup(func() { cpaCredentialSyncHealth.Delete(instance.ID) })
 	return instance
+}
+
+func TestCPAMalformedListDoesNotPruneCachedAccounts(t *testing.T) {
+	for _, payload := range []string{`{}`, `{"files":null}`, `{"files":[{"source":"container"}]}`, `{"files":[{"name":"a"},{"name":"a"}]}`} {
+		t.Run(payload, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(payload)) }))
+			defer server.Close()
+			instance := setupCpaCredentialSyncDB(t, server.URL)
+			require.NoError(t, saveSnapshot(&CpaAccountSnapshot{InstanceID: instance.ID, Name: "retained", Credential: map[string]any{"name": "retained"}}))
+			_, err := SyncCpaInstance(context.Background(), instance)
+			require.Error(t, err)
+			cached, err := model.GetCpaAccountCache(instance.ID, "retained")
+			require.NoError(t, err)
+			assert.NotNil(t, cached)
+		})
+	}
+}
+
+func TestCPAContainerTierFromSavedSubscription(t *testing.T) {
+	snap := &CpaAccountSnapshot{Credential: map[string]any{"source": "container", "subscription": map[string]any{"reported": true, "subscription_type": "ultra"}}}
+	applyContainerObservation(snap)
+	assert.Equal(t, "plan_ultra", snap.PlanType)
+}
+
+func TestCPASyncMissingAccountReturnsError(t *testing.T) {
+	var actions atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			actions.Add(1)
+		}
+		_, _ = w.Write([]byte(`{"files":[]}`))
+	}))
+	defer server.Close()
+	instance := setupCpaCredentialSyncDB(t, server.URL)
+	require.NoError(t, saveSnapshot(&CpaAccountSnapshot{InstanceID: instance.ID, Name: "missing", IsClaude: true, Credential: map[string]any{"name": "missing", "source": "container", "id": "old-binding"}}))
+	assert.ErrorIs(t, syncCpaAccountCredential(context.Background(), instance.ID, "missing"), ErrCpaAccountNotFound)
+	_, err := RefreshCpaAccountWithCredential(context.Background(), instance.ID, "missing")
+	assert.ErrorIs(t, err, ErrCpaAccountNotFound)
+	assert.Zero(t, actions.Load(), "a removed account must not receive refresh actions")
+}
+
+func TestCPAContainerRefreshReceiptSurvivesListFailure(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v8/management/account-environments/action" {
+			_, _ = w.Write([]byte(`{"ok":true,"account_observation":{"usage":{"observed_at":"2026-12-01T01:00:00Z","values":{"five_hour":{"utilization":12}}}}}`))
+			return
+		}
+		w.WriteHeader(503)
+	}))
+	defer server.Close()
+	instance := setupCpaCredentialSyncDB(t, server.URL)
+	client, err := newCpaClient(instance)
+	require.NoError(t, err)
+	snap := &CpaAccountSnapshot{InstanceID: instance.ID, Name: "a", Credential: map[string]any{"name": "a", "source": "container", "id": "container-a"}}
+	updated, err := refreshContainerAccount(context.Background(), client, snap)
+	require.NoError(t, err)
+	require.NotNil(t, updated)
+	require.NotNil(t, updated.Usage)
+	assert.NotZero(t, updated.QuotaObservedAt)
+	cached, err := loadSnapshot(instance.ID, "a")
+	require.NoError(t, err)
+	assert.NotNil(t, cached.Usage)
 }
 
 // The single-card refresh only re-reads the target account's credential and
@@ -274,4 +338,17 @@ func TestContainerObservationKeepsNewerQuotaAndResetGrants(t *testing.T) {
 	require.NotNil(t, filtered["container_dispatch"])
 	require.Equal(t, 3, filtered["route_revision"])
 	require.NotContains(t, filtered, "access_token")
+}
+
+func TestCPAContainerQuotaTrendFromCachedObservation(t *testing.T) {
+	instance := setupCpaCredentialSyncDB(t, "http://127.0.0.1:1")
+	require.NoError(t, model.DB.AutoMigrate(&model.CpaQuotaPoint{}))
+	snap := &CpaAccountSnapshot{InstanceID: instance.ID, Name: "fictional-a", Credential: map[string]any{"source": "container"}, Usage: map[string]any{"five_hour": map[string]any{"utilization": 23.0}}, QuotaObservedAt: common.GetTimestamp()}
+	require.NoError(t, saveSnapshot(snap))
+	require.NoError(t, saveSnapshot(snap))
+	points, err := model.ListCpaQuotaPoints(0)
+	require.NoError(t, err)
+	require.Len(t, points, 1)
+	require.NotNil(t, points[0].FiveHour)
+	assert.Equal(t, 23.0, *points[0].FiveHour)
 }

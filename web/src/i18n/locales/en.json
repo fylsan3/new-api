@@ -2848,7 +2848,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "Related Projects",
     "footer.defaultCopyright": "All rights reserved.",
-    "footer.new\u0061pi.projectAttributionSuffix": "All rights reserved. Designed and developed by the project contributors.",
+    "footer.newapi.projectAttributionSuffix": "All rights reserved. Designed and developed by the project contributors.",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment",
     "For private deployments, format: https://fastgpt.run/api/openapi": "For private deployments, format: https://fastgpt.run/api/openapi",
@@ -7799,6 +7799,10 @@
     "{{n}} accounts": "{{n}} accounts",
     "{{n}} accounts match now": "{{n}} accounts match now",
     "{{n}} periods": "{{n}} periods",
-    "Click a column header to sort. Tokens here include cache reads and writes.": "Click a column header to sort. Tokens here include cache reads and writes."
+    "Click a column header to sort. Tokens here include cache reads and writes.": "Click a column header to sort. Tokens here include cache reads and writes.",
+    "Access token expires at": "Access token expires at",
+    "Next token refresh retry": "Next token refresh retry",
+    "CPA account sync failed: {{name}}": "CPA account sync failed: {{name}}",
+    "Showing saved account data; current availability is not confirmed.": "Showing saved account data; current availability is not confirmed."
   }
 }

@@ -25,11 +25,11 @@ import (
 //   - write a snapshot only when its credential actually changed.
 //   - an account whose lock is held (a refresh in flight) is skipped this
 //     round instead of waiting for it.
-//   - each CPA read has a 4s timeout; time.Ticker drops ticks while a round
+//   - each CPA read uses the management timeout; time.Ticker drops ticks while a round
 //     is still running, so slow rounds are skipped, never queued.
 const (
 	cpaCredentialSyncInterval = 5 * time.Second
-	cpaCredentialSyncTimeout  = 4 * time.Second
+	cpaCredentialSyncTimeout  = cpaRequestTimeout
 )
 
 var cpaCredentialSyncOnce sync.Once
@@ -81,7 +81,8 @@ func logCpaCredentialSyncError(instanceID int, err error) {
 
 // syncCpaCredentialsNoPrune updates cached credentials of one CPA without
 // deleting accounts missing from the list.
-func syncCpaCredentialsNoPrune(ctx context.Context, instance *model.CpaInstance) error {
+func syncCpaCredentialsNoPrune(ctx context.Context, instance *model.CpaInstance) (resultErr error) {
+	defer func() { noteCpaCredentialSync(instance.ID, resultErr) }()
 	client, err := newCpaClient(instance)
 	if err != nil {
 		return err
@@ -100,28 +101,59 @@ func syncCpaCredentialsNoPrune(ctx context.Context, instance *model.CpaInstance)
 		if !ok {
 			continue
 		}
-		updateCachedCredential(instance.ID, name, cred)
+		err = updateCachedCredential(instance.ID, name, cred)
 		unlock()
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }
 
 // updateCachedCredential saves the credential only when it differs from the
 // cached one. The caller holds the account lock.
-func updateCachedCredential(instanceID int, name string, cred map[string]any) {
+func updateCachedCredential(instanceID int, name string, cred map[string]any) error {
 	snap, err := loadSnapshot(instanceID, name)
 	if err != nil {
-		return
+		return err
 	}
 	isClaude := isClaudeCredential(cred)
 	if snap.Credential != nil && snap.IsClaude == isClaude && sameCredential(snap.Credential, cred) {
-		return
+		return nil
 	}
 	snap.Credential = cred
 	applyContainerObservation(snap)
 	snap.CredentialSyncedAt = common.GetTimestamp()
 	snap.IsClaude = isClaude
-	_ = saveSnapshot(snap)
+	return saveSnapshot(snap)
+}
+
+// In-memory sync health is separate from saved credential contents. Unchanged
+// successful polls do not rewrite account cache rows, and failures remain visible.
+type CpaCredentialSyncStatus struct {
+	AttemptedAt int64  `json:"attempted_at"`
+	SucceededAt int64  `json:"succeeded_at"`
+	Error       string `json:"error,omitempty"`
+}
+
+var cpaCredentialSyncHealth sync.Map
+
+func GetCpaCredentialSyncStatus(id int) CpaCredentialSyncStatus {
+	if value, ok := cpaCredentialSyncHealth.Load(id); ok {
+		return value.(CpaCredentialSyncStatus)
+	}
+	return CpaCredentialSyncStatus{}
+}
+func noteCpaCredentialSync(id int, err error) {
+	state := GetCpaCredentialSyncStatus(id)
+	state.AttemptedAt = common.GetTimestamp()
+	state.Error = ""
+	if err != nil {
+		state.Error = truncateText(err.Error(), 300)
+	} else {
+		state.SucceededAt = state.AttemptedAt
+	}
+	cpaCredentialSyncHealth.Store(id, state)
 }
 
 // sameCredential compares by JSON encoding (map keys are sorted), which also

@@ -2848,7 +2848,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "相关项目",
     "footer.defaultCopyright": "版权所有。",
-    "footer.new\u0061pi.projectAttributionSuffix": "版权所有，由项目贡献者设计与开发。",
+    "footer.newapi.projectAttributionSuffix": "版权所有，由项目贡献者设计与开发。",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "高级自定义渠道仅对 /v1/responses 且不做协议转换的路由生效。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "对于 2025 年 5 月 10 日之后添加的渠道，在部署时无需从模型名称中移除 \".\"",
     "For private deployments, format: https://fastgpt.run/api/openapi": "对于私有部署，格式为：https://fastgpt.run/api/openapi",
@@ -7799,6 +7799,10 @@
     "{{n}} accounts": "{{n}} 个账号",
     "{{n}} accounts match now": "当前命中 {{n}} 个号",
     "{{n}} periods": "共 {{n}} 期",
-    "Click a column header to sort. Tokens here include cache reads and writes.": "点表头可以排序。这里的 Token 含缓存读写。"
+    "Click a column header to sort. Tokens here include cache reads and writes.": "点表头可以排序。这里的 Token 含缓存读写。",
+    "Access token expires at": "访问令牌到期时间",
+    "Next token refresh retry": "下次令牌刷新重试",
+    "CPA account sync failed: {{name}}": "CPA 账号同步失败：{{name}}",
+    "Showing saved account data; current availability is not confirmed.": "正在显示已保存的数据，当前是否可接单尚未确认。"
   }
 }

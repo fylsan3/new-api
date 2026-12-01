@@ -220,6 +220,17 @@ func (c *cpaClient) listCredentials(ctx context.Context) ([]map[string]any, erro
 	if err := c.do(ctx, http.MethodGet, "/credentials", nil, nil, &list); err != nil {
 		return nil, err
 	}
+	if list.Files == nil {
+		return nil, errors.New("CPA credential list is missing or null")
+	}
+	seen := make(map[string]bool, len(list.Files))
+	for _, item := range list.Files {
+		name, ok := item["name"].(string)
+		if !ok || strings.TrimSpace(name) == "" || seen[name] {
+			return nil, errors.New("CPA credential list contains missing or duplicate account names")
+		}
+		seen[name] = true
+	}
 	return list.Files, nil
 }
 
@@ -388,7 +399,7 @@ var cpaCredentialFields = []string{
 	"recent_requests", "quota", "model_quotas", "email", "account_type", "account",
 	"created_at", "modtime", "updated_at", "last_refresh", "next_retry_after", "priority",
 	"note", "weight", "cooldowns", "access_token_expires_at", "requires_sign_in",
-	"refresh_error", "renewal_state", "recovery_stage", "container_observation", "container_capabilities", "container_dispatch", "route_revision",
+	"refresh_error", "renewal_state", "recovery_stage", "container_observation", "container_capabilities", "container_dispatch", "route_revision", "subscription", "next_refresh",
 }
 
 func filterCredential(raw map[string]any) map[string]any {
@@ -497,6 +508,11 @@ func saveSnapshot(snap *CpaAccountSnapshot) error {
 		return err
 	}
 	observeCpaCycles(snap)
+	// Container observations bypass the legacy direct-refresh recorder.
+	// Do not turn an old cached snapshot into a new trend observation.
+	if isContainerAccount(snap) && snap.QuotaObservedAt > 0 && snap.UpdatedAt-snap.QuotaObservedAt < 60 {
+		recordCpaQuotaPoint(snap)
+	}
 	return nil
 }
 

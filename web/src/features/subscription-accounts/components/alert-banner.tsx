@@ -21,12 +21,32 @@ import { AlertTriangle, Check, Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { formatTimestampToDate } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
 
 import { ALERTS_QUERY_KEY, OVERVIEW_QUERY_KEY, acknowledgeAlerts } from '../api'
-import type { CpaAlert } from '../types'
+import type { CpaAlert, CpaInstance } from '../types'
+
+export function CpaSyncAlerts(props: { instances: CpaInstance[] }) {
+  const { t } = useTranslation()
+  return props.instances
+    .filter((instance) => instance.credential_sync?.error)
+    .map((instance) => (
+      <Alert key={instance.id} variant='destructive'>
+        <AlertTitle>
+          {t('CPA account sync failed: {{name}}', { name: instance.name })}
+        </AlertTitle>
+        <AlertDescription>
+          {t(
+            'Showing saved account data; current availability is not confirmed.'
+          )}
+          <div>{instance.credential_sync?.error}</div>
+        </AlertDescription>
+      </Alert>
+    ))
+}
 
 const KIND_LABEL_KEYS: Record<string, string> = {
   socks_auto_disabled: 'SOCKS failed, account disabled',

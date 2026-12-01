@@ -52,7 +52,8 @@ func lockAccount(instanceID int, name string) func() {
 
 // SyncCpaInstance pulls the credential list of one CPA and updates the cache.
 // It returns the credentials keyed by name.
-func SyncCpaInstance(ctx context.Context, instance *model.CpaInstance) (map[string]map[string]any, error) {
+func SyncCpaInstance(ctx context.Context, instance *model.CpaInstance) (result map[string]map[string]any, resultErr error) {
+	defer func() { noteCpaCredentialSync(instance.ID, resultErr) }()
 	client, err := newCpaClient(instance)
 	if err != nil {
 		return nil, err
@@ -78,9 +79,12 @@ func SyncCpaInstance(ctx context.Context, instance *model.CpaInstance) (map[stri
 			applyContainerObservation(snap)
 			snap.CredentialSyncedAt = common.GetTimestamp()
 			snap.IsClaude = isClaudeCredential(cred)
-			_ = saveSnapshot(snap)
+			loadErr = saveSnapshot(snap)
 		}
 		unlock()
+		if loadErr != nil {
+			return byName, loadErr
+		}
 	}
 	if err := model.PruneCpaAccountCaches(instance.ID, names); err != nil {
 		return byName, err
@@ -109,9 +113,13 @@ func SyncAllCpaInstances(ctx context.Context) map[int]error {
 // recent_requests, disabled) from the CPA list, then runs the normal refresh.
 // Refresh-all and auto-refresh already sync the whole list once beforehand,
 // so they keep calling RefreshCpaAccount directly. A failed list read does
-// not fail the refresh; the old credential is kept.
+// not fail the refresh; the old credential is kept. A confirmed missing account
+// is different from a failed read and must not receive an action.
 func RefreshCpaAccountWithCredential(ctx context.Context, instanceID int, name string) (*CpaAccountSnapshot, error) {
 	if err := syncCpaAccountCredential(ctx, instanceID, name); err != nil {
+		if errors.Is(err, ErrCpaAccountNotFound) {
+			return nil, err
+		}
 		common.SysLog(fmt.Sprintf("cpa subscription credential sync %s failed: %v", name, err))
 	}
 	return RefreshCpaAccount(ctx, instanceID, name)
@@ -149,7 +157,7 @@ func syncCpaAccountCredential(ctx context.Context, instanceID int, name string) 
 		snap.IsClaude = isClaudeCredential(cred)
 		return saveSnapshot(snap)
 	}
-	return nil
+	return ErrCpaAccountNotFound
 }
 
 // RefreshCpaAccount refreshes proxy, usage, plan and reset grants of one account.

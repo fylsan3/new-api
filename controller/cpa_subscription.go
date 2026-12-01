@@ -34,12 +34,13 @@ func init() {
 
 type cpaInstanceView struct {
 	model.CpaInstance
-	HasSecret bool   `json:"has_secret"`
-	Secret    string `json:"secret"`
+	HasSecret      bool                            `json:"has_secret"`
+	Secret         string                          `json:"secret"`
+	CredentialSync service.CpaCredentialSyncStatus `json:"credential_sync"`
 }
 
 func toCpaInstanceView(instance model.CpaInstance) cpaInstanceView {
-	view := cpaInstanceView{CpaInstance: instance, HasSecret: instance.SecretEnc != ""}
+	view := cpaInstanceView{CpaInstance: instance, HasSecret: instance.SecretEnc != "", CredentialSync: service.GetCpaCredentialSyncStatus(instance.ID)}
 	if view.HasSecret {
 		view.Secret = "****"
 	}

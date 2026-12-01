@@ -2848,7 +2848,7 @@
     "footer.columns.related.links.oneApi": "One API",
     "footer.columns.related.title": "相關項目",
     "footer.defaultCopyright": "版權所有。",
-    "footer.new\u0061pi.projectAttributionSuffix": "版權所有，由項目貢獻者設計與開發。",
+    "footer.newapi.projectAttributionSuffix": "版權所有，由項目貢獻者設計與開發。",
     "For advanced custom channels this applies only to /v1/responses routes without protocol conversion.": "進階自訂渠道僅對 /v1/responses 且不做協定轉換的路由生效。",
     "For channels added after May 10, 2025, no need to remove \".\" from model names during deployment": "對於 2025 年 5 月 10 日之後新增的渠道，在部署時無需從模型名稱中移除 \".\"",
     "For private deployments, format: https://fastgpt.run/api/openapi": "對於私有部署，格式為：https://fastgpt.run/api/openapi",
@@ -7799,6 +7799,10 @@
     "{{n}} accounts": "{{n}} 個帳號",
     "{{n}} accounts match now": "當前命中 {{n}} 個號",
     "{{n}} periods": "共 {{n}} 期",
-    "Click a column header to sort. Tokens here include cache reads and writes.": "點表頭可以排序。這裡的 Token 含緩存讀寫。"
+    "Click a column header to sort. Tokens here include cache reads and writes.": "點表頭可以排序。這裡的 Token 含緩存讀寫。",
+    "Access token expires at": "存取權杖到期時間",
+    "Next token refresh retry": "下次權杖更新重試",
+    "CPA account sync failed: {{name}}": "CPA 帳號同步失敗：{{name}}",
+    "Showing saved account data; current availability is not confirmed.": "正在顯示已儲存的資料，目前是否可接單尚未確認。"
   }
 }

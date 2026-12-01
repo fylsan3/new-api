@@ -235,6 +235,18 @@ export function AccountDetails(props: AccountDetailsProps) {
           label={t('Last token refresh')}
           value={formatIso(text(cred.last_refresh))}
         />
+        {cred.source === 'container' && (
+          <>
+            <Row
+              label={t('Access token expires at')}
+              value={formatIso(text(cred.access_token_expires_at))}
+            />
+            <Row
+              label={t('Next token refresh retry')}
+              value={formatIso(text(cred.next_refresh))}
+            />
+          </>
+        )}
       </div>
 
       <Section title={t('Request stats (since CPA start)')}>

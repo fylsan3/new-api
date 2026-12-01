@@ -50,6 +50,9 @@ func applyContainerObservation(snap *CpaAccountSnapshot) {
 		snap.QuotaError += "profile: " + message
 	}
 	values, _ := profile["values"].(map[string]any)
+	if len(values) == 0 {
+		values, _ = snap.Credential["subscription"].(map[string]any)
+	}
 	// Use only explicit subscription labels, never infer a tier from token usage.
 	text := ""
 	for _, key := range []string{"subscription_type", "plan_type", "rate_limit_tier", "organization_type"} {
@@ -87,7 +90,17 @@ func refreshContainerAccount(ctx context.Context, client *cpaClient, snap *CpaAc
 	}
 	files, err := client.listCredentials(ctx)
 	if err != nil {
-		return nil, err
+		// The account query has already completed; retain its receipt rather
+		// than losing valid quota data when the subsequent list read fails.
+		if observation, ok := receipt["account_observation"].(map[string]any); ok {
+			snap.Credential["container_observation"] = observation
+			applyContainerObservation(snap)
+		}
+		snap.QuotaError = "credential sync after account update failed: " + err.Error()
+		if saveErr := saveSnapshot(snap); saveErr != nil {
+			return nil, saveErr
+		}
+		return snap, nil
 	}
 	for _, raw := range files {
 		if credentialString(raw, "name") == snap.Name {
