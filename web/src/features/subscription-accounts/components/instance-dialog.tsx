@@ -65,9 +65,7 @@ export function InstanceDialog(props: InstanceDialogProps) {
   const [name, setName] = useState(editing?.name ?? '')
   const [baseUrl, setBaseUrl] = useState(editing?.base_url ?? '')
   const [secret, setSecret] = useState(editing?.has_secret ? '****' : '')
-  const [collect, setCollect] = useState(
-    editing?.usage_collect_enabled ?? false
-  )
+  const [collect, setCollect] = useState(editing?.usage_collect_enabled ?? true)
   const [channelIds, setChannelIds] = useState(editing?.channel_ids ?? '')
 
   const input = { name, base_url: baseUrl, secret }
@@ -198,14 +196,16 @@ export function InstanceDialog(props: InstanceDialogProps) {
             )}
           >
             {collect
-              ? t('Recent requests are near real time, with per-account tokens and spend.')
+              ? t(
+                  'Recent requests are near real time, with per-account tokens and spend.'
+                )
               : t(
-                  'If off: no token or spend data on cards, and "Recent request" can lag up to 10 minutes.'
+                  'If off, token and spend totals stop updating; recent request times may be unavailable.'
                 )}
           </p>
           <p className='text-muted-foreground mt-1.5 text-[11px] leading-normal'>
             {t(
-              'Takes records from the CPA usage queue every 15 seconds · needs "Usage statistics" on in CPA · keep off if anything else reads this queue'
+              'Reads the CPA usage queue every 5 seconds. Requires CPA usage statistics; use only one collector per CPA.'
             )}
           </p>
         </div>

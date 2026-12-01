@@ -48,6 +48,40 @@ export function CpaSyncAlerts(props: { instances: CpaInstance[] }) {
     ))
 }
 
+export function CpaCollectionAlerts(props: {
+  instances: CpaInstance[]
+  onConfigure: (instance: CpaInstance) => void
+}) {
+  const { t } = useTranslation()
+  return props.instances
+    .filter((instance) => !instance.usage_collect_enabled)
+    .map((instance) => (
+      <Alert
+        key={instance.id}
+        className='border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/30'
+      >
+        <AlertTriangle aria-hidden='true' />
+        <AlertTitle>
+          {t('Usage collection is off: {{name}}', { name: instance.name })}
+        </AlertTitle>
+        <AlertDescription>
+          <p>
+            {t(
+              'Enable collection to show recent requests, tokens and spend. This only reads CPA records and does not call a model.'
+            )}
+          </p>
+          <Button
+            size='xs'
+            variant='outline'
+            onClick={() => props.onConfigure(instance)}
+          >
+            {t('Collection settings')}
+          </Button>
+        </AlertDescription>
+      </Alert>
+    ))
+}
+
 const KIND_LABEL_KEYS: Record<string, string> = {
   socks_auto_disabled: 'SOCKS failed, account disabled',
   socks_auto_disable_failed: 'SOCKS failed, auto-disable also failed',

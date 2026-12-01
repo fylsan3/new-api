@@ -7803,6 +7803,11 @@
     "Access token expires at": "アクセストークンの有効期限",
     "Next token refresh retry": "次のトークン更新再試行",
     "CPA account sync failed: {{name}}": "CPA アカウントの同期に失敗：{{name}}",
-    "Showing saved account data; current availability is not confirmed.": "保存済みデータを表示しています。現在の利用可否は未確認です。"
+    "Showing saved account data; current availability is not confirmed.": "保存済みデータを表示しています。現在の利用可否は未確認です。",
+    "Usage collection is off: {{name}}": "使用量収集が無効です：{{name}}",
+    "Enable collection to show recent requests, tokens and spend. This only reads CPA records and does not call a model.": "最近のリクエスト、トークン、費用を表示するには収集を有効にしてください。CPA の既存記録のみを読み取り、モデルは呼び出しません。",
+    "Collection settings": "収集設定",
+    "If off, token and spend totals stop updating; recent request times may be unavailable.": "無効にするとトークンと費用の統計更新が停止し、最近のリクエスト時刻を表示できない場合があります。",
+    "Reads the CPA usage queue every 5 seconds. Requires CPA usage statistics; use only one collector per CPA.": "5 秒ごとに CPA の使用量キューを読み取ります。CPA の使用量統計を有効にし、CPA ごとに収集元は 1 つだけにしてください。"
   }
 }

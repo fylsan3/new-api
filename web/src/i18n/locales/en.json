@@ -7803,6 +7803,11 @@
     "Access token expires at": "Access token expires at",
     "Next token refresh retry": "Next token refresh retry",
     "CPA account sync failed: {{name}}": "CPA account sync failed: {{name}}",
-    "Showing saved account data; current availability is not confirmed.": "Showing saved account data; current availability is not confirmed."
+    "Showing saved account data; current availability is not confirmed.": "Showing saved account data; current availability is not confirmed.",
+    "Usage collection is off: {{name}}": "Usage collection is off: {{name}}",
+    "Enable collection to show recent requests, tokens and spend. This only reads CPA records and does not call a model.": "Enable collection to show recent requests, tokens and spend. This only reads CPA records and does not call a model.",
+    "Collection settings": "Collection settings",
+    "If off, token and spend totals stop updating; recent request times may be unavailable.": "If off, token and spend totals stop updating; recent request times may be unavailable.",
+    "Reads the CPA usage queue every 5 seconds. Requires CPA usage statistics; use only one collector per CPA.": "Reads the CPA usage queue every 5 seconds. Requires CPA usage statistics; use only one collector per CPA."
   }
 }

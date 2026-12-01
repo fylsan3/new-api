@@ -7803,6 +7803,11 @@
     "Access token expires at": "访问令牌到期时间",
     "Next token refresh retry": "下次令牌刷新重试",
     "CPA account sync failed: {{name}}": "CPA 账号同步失败：{{name}}",
-    "Showing saved account data; current availability is not confirmed.": "正在显示已保存的数据，当前是否可接单尚未确认。"
+    "Showing saved account data; current availability is not confirmed.": "正在显示已保存的数据，当前是否可接单尚未确认。",
+    "Usage collection is off: {{name}}": "用量采集已关闭：{{name}}",
+    "Enable collection to show recent requests, tokens and spend. This only reads CPA records and does not call a model.": "请开启采集，以显示最近请求、Token 和消费统计。仅读取 CPA 已有记录，不调用模型。",
+    "Collection settings": "采集设置",
+    "If off, token and spend totals stop updating; recent request times may be unavailable.": "关闭后，Token 和消费统计停止更新，最近请求时间可能无法显示。",
+    "Reads the CPA usage queue every 5 seconds. Requires CPA usage statistics; use only one collector per CPA.": "每 5 秒读取 CPA 用量队列。需在 CPA 开启用量统计；每个 CPA 仅保留一个采集端。"
   }
 }

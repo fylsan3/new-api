@@ -164,7 +164,7 @@ func CreateCpaInstance(c *gin.Context) {
 		common.ApiError(c, err)
 		return
 	}
-	instance := model.CpaInstance{Name: name, BaseURL: baseURL, SecretEnc: enc}
+	instance := model.CpaInstance{Name: name, BaseURL: baseURL, SecretEnc: enc, UsageCollectEnabled: true}
 	if req.UsageCollectEnabled != nil {
 		instance.UsageCollectEnabled = *req.UsageCollectEnabled
 	}

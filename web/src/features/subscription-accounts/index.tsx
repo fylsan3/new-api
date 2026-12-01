@@ -55,7 +55,11 @@ import {
   syncInstances,
 } from './api'
 import { AccountCard } from './components/account-card'
-import { CpaAlertBanner, CpaSyncAlerts } from './components/alert-banner'
+import {
+  CpaAlertBanner,
+  CpaSyncAlerts,
+  CpaCollectionAlerts,
+} from './components/alert-banner'
 import { InstanceDialog } from './components/instance-dialog'
 import { RefreshControls } from './components/refresh-controls'
 import { RotationBar } from './components/rotation-bar'
@@ -279,6 +283,10 @@ export function SubscriptionAccounts() {
           ) : null}
 
           <CpaSyncAlerts instances={data?.instances ?? []} />
+          <CpaCollectionAlerts
+            instances={data?.instances ?? []}
+            onConfigure={(instance) => setDialog({ instance })}
+          />
 
           {content}
         </div>

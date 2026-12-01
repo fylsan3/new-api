@@ -7803,6 +7803,11 @@
     "Access token expires at": "Срок действия токена доступа",
     "Next token refresh retry": "Следующая попытка обновления токена",
     "CPA account sync failed: {{name}}": "Ошибка синхронизации CPA: {{name}}",
-    "Showing saved account data; current availability is not confirmed.": "Показаны сохранённые данные; текущая доступность не подтверждена."
+    "Showing saved account data; current availability is not confirmed.": "Показаны сохранённые данные; текущая доступность не подтверждена.",
+    "Usage collection is off: {{name}}": "Сбор статистики выключен: {{name}}",
+    "Enable collection to show recent requests, tokens and spend. This only reads CPA records and does not call a model.": "Включите сбор для просмотра последних запросов, токенов и расходов. Читаются только записи CPA, без вызова модели.",
+    "Collection settings": "Настройки сбора",
+    "If off, token and spend totals stop updating; recent request times may be unavailable.": "При отключении статистика токенов и расходов не обновляется; время последних запросов может быть недоступно.",
+    "Reads the CPA usage queue every 5 seconds. Requires CPA usage statistics; use only one collector per CPA.": "Очередь CPA читается каждые 5 секунд. Требуется статистика CPA; используйте только один сборщик на CPA."
   }
 }

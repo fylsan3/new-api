@@ -23,8 +23,8 @@ type CpaInstance struct {
 	CreatedAt   int64  `json:"created_at" gorm:"bigint"`
 	UpdatedAt   int64  `json:"updated_at" gorm:"bigint"`
 
-	// UsageCollectEnabled makes New API drain this CPA's usage queue. Off by
-	// default: popping is destructive, so it must be an explicit choice.
+	// UsageCollectEnabled makes New API drain this CPA's usage queue. New
+	// connections default on in the create handler; existing choices are preserved.
 	UsageCollectEnabled bool `json:"usage_collect_enabled"`
 	// ChannelIDs lists the New API channels that forward to this CPA
 	// (comma separated). Empty means "match channels by host".

@@ -7803,6 +7803,11 @@
     "Access token expires at": "Thời điểm hết hạn mã truy cập",
     "Next token refresh retry": "Lần thử làm mới mã tiếp theo",
     "CPA account sync failed: {{name}}": "Đồng bộ tài khoản CPA thất bại: {{name}}",
-    "Showing saved account data; current availability is not confirmed.": "Đang hiển thị dữ liệu đã lưu; chưa xác nhận khả năng phục vụ hiện tại."
+    "Showing saved account data; current availability is not confirmed.": "Đang hiển thị dữ liệu đã lưu; chưa xác nhận khả năng phục vụ hiện tại.",
+    "Usage collection is off: {{name}}": "Đã tắt thu thập: {{name}}",
+    "Enable collection to show recent requests, tokens and spend. This only reads CPA records and does not call a model.": "Bật thu thập để xem yêu cầu gần đây, token và chi phí. Chỉ đọc bản ghi CPA, không gọi mô hình.",
+    "Collection settings": "Cài đặt thu thập",
+    "If off, token and spend totals stop updating; recent request times may be unavailable.": "Khi tắt, thống kê token và chi phí ngừng cập nhật; thời gian yêu cầu gần đây có thể không hiển thị.",
+    "Reads the CPA usage queue every 5 seconds. Requires CPA usage statistics; use only one collector per CPA.": "Đọc hàng đợi CPA mỗi 5 giây. Cần bật thống kê CPA; chỉ dùng một bộ thu thập cho mỗi CPA."
   }
 }
